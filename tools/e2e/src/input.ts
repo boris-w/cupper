@@ -123,16 +123,26 @@ export async function activatePanel(cupper: Cupper) {
     (window as { tabbed?: WeakSet<Element> }).tabbed = new WeakSet();
   });
   while ((await panel.getAttribute("data-activation")) !== "auto") {
-    await press(cupper, "Tab");
-    // Where the Tab went, and whether the focus was there before.
-    const { stop, again } = await cupper.window.evaluate(() => {
-      const at = document.activeElement ?? document.body;
-      const tabbed = (window as { tabbed?: WeakSet<Element> }).tabbed ?? new WeakSet();
-      const again = tabbed.has(at);
-      tabbed.add(at);
-      const name = at.getAttribute("aria-label") ?? at.textContent?.trim().slice(0, 24);
-      return { stop: name || at.tagName.toLowerCase(), again };
+    await cupper.window.evaluate(() => {
+      (window as { tabFrom?: Element }).tabFrom = document.activeElement ?? document.body;
     });
+    await press(cupper, "Tab");
+    // The key comes after `sendInputEvent` returns (T277): once the focus has
+    // left where it was, where it went, and whether it was there before.
+    let step: { stop: string; again: boolean } | undefined;
+    const moved = async () =>
+      (step = await cupper.window.evaluate(() => {
+        const page = window as { tabbed?: WeakSet<Element>; tabFrom?: Element };
+        const at = document.activeElement ?? document.body;
+        if (at === page.tabFrom) return undefined;
+        const tabbed = page.tabbed ?? new WeakSet();
+        const again = tabbed.has(at);
+        tabbed.add(at);
+        const name = at.getAttribute("aria-label") ?? at.textContent?.trim().slice(0, 24);
+        return { stop: name || at.tagName.toLowerCase(), again };
+      }));
+    await expect.poll(moved, { message: "the focus moves on with the Tab" }).toBeDefined();
+    const { stop, again } = step as { stop: string; again: boolean };
     stops.push(stop);
     if (again) {
       throw new Error(`round the page without reaching the request panel: ${stops.join(" → ")}`);
