@@ -27,8 +27,22 @@ describe("createI18n", () => {
     expect(i18n.t("update:ready")).toBe("重启以更新");
   });
 
-  test("falls back to the default locale", () => {
-    expect(createI18n("en-US").t("command:archive")).toBe("归档会话");
+  test("English for English, the default locale for a language without text", () => {
+    expect(createI18n("en").t("command:archive")).toBe("Archive Session");
+    expect(createI18n("en").t("stream:group_read", { count: 1 })).toBe("Read 1 file");
+    expect(createI18n("en").t("stream:group_read", { count: 2 })).toBe("Read 2 files");
+    expect(createI18n("fr").t("command:archive")).toBe("归档会话");
+  });
+
+  test("both languages have the same keys, an English plural standing for one", () => {
+    const i18n = createI18n();
+    for (const ns of NAMESPACES) {
+      const chinese = new Set(Object.keys(i18n.getResourceBundle(DEFAULT_LOCALE, ns) as object));
+      const english = Object.keys(i18n.getResourceBundle("en", ns) as object).map((key) =>
+        chinese.has(key) ? key : key.replace(/_(one|other)$/, ""),
+      );
+      expect(new Set(english), ns).toEqual(chinese);
+    }
   });
 
   test("the language: the preference over the system's, Chinese of any script, else English", () => {

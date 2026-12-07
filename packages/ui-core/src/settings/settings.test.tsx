@@ -523,5 +523,7 @@ describe("UI-theme: the appearance section", () => {
       async () => void fireEvent.click(screen.getByRole("menuitemradio", { name: "English" })),
     );
     expect(document.documentElement.lang).toBe("en");
+    expect(screen.getByText("Language")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "English" })).toBeTruthy();
   });
 });
