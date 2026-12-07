@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { describe, expect, test } from "vitest";
 
 import { createI18n, DEFAULT_LOCALE, NAMESPACES } from "./i18n";
@@ -44,6 +45,22 @@ describe("createI18n", () => {
         expect(key, `${ns}:${key}`).toMatch(/^[a-z][a-z0-9_]*$/);
         expect(text, `${ns}:${key}`).toEqual(expect.stringMatching(/\S/));
       }
+    }
+  });
+
+  test("no text file repeats a key: JSON would keep the last one silently (T253)", () => {
+    const files = import.meta.glob<string>("./locales/*/*.json", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    });
+    expect(Object.keys(files).length).toBeGreaterThan(NAMESPACES.length - 1);
+    for (const [file, text] of Object.entries(files)) {
+      const keys = [...text.matchAll(/^\s*"([^"]+)"\s*:/gm)].map((match) => match[1]);
+      expect(
+        keys.filter((key, n) => keys.indexOf(key) !== n),
+        file,
+      ).toEqual([]);
     }
   });
 });
