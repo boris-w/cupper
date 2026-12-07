@@ -14,7 +14,7 @@
   "default_permission": "{{agent}}'s default permissions",
   "default_permission_detail": "The new session page picks this permission mode. With full access, each new session is still confirmed in a system dialog",
   "default_permission_lost": "The saved mode {{mode}} is no longer one of {{agent}}'s modes; the CLI's configuration is followed",
-  "default_permission_empty": "No permission modes of {{agent}}'s yet; they come with its first session",
+  "default_permission_empty": "No permission modes for {{agent}} yet; they come with its first session",
   "follow_cli": "Follow CLI configuration",
   "checking": "Detecting agents",
   "restart": "Restart",

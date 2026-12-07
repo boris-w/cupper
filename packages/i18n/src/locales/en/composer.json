@@ -24,7 +24,7 @@
   "resume": "Resume",
   "paused_send": "The queue is paused. Send this message and resume the queue?",
   "cancel": "Cancel",
-  "heading_before": "What should we build in",
+  "heading_before": "What should we build in ",
   "heading_after": "?",
   "heading_none": "What should we build?",
   "pick_project": "Choose project",
