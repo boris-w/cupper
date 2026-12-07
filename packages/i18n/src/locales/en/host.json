@@ -1,0 +1,10 @@
+{
+  "quit_title": "Quit Cupper?",
+  "quit_detail": "Turns running: {{turns}}. Requests waiting: {{requests}}. Quitting interrupts them.",
+  "quit": "Quit",
+  "cancel": "Cancel",
+  "restart_title": "The session host needs a restart",
+  "restart_detail": "The running session host was started by an earlier Cupper and cannot be verified. Restarting it interrupts running turns.",
+  "restart": "Restart Host",
+  "restart_refused": "The process recorded in host.lock is not this version's session host; no signal was sent to it."
+}
