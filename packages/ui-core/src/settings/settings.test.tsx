@@ -375,7 +375,7 @@ describe("UI-settings-general", () => {
       expect(rows()).toEqual([
         "Claude 的默认权限存下的模式 gone 已不在 Claude 的可选模式里，按沿用 CLI 配置处理",
         "沿用 CLI 配置",
-        "Codex 的默认权限还没有 Codex 的能力信息，新建一个会话后才有可选的模式",
+        "Codex 的默认权限还没有 Codex 的可选权限模式，新建一个会话后才有",
         "沿用 CLI 配置",
       ]),
     );

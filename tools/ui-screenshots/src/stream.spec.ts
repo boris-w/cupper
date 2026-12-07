@@ -380,7 +380,7 @@ for (const theme of ["light", "dark"] as const) {
     page,
   }) => {
     await show(page, FOLD, theme);
-    const took = page.getByRole("button", { name: "用时 8 秒" });
+    const took = page.getByRole("button", { name: "用时 8s" });
     const [first, second] = [took.first(), took.last()];
     await expect(first).toHaveAttribute("aria-expanded", "false");
     await expect(second).toHaveAttribute("aria-expanded", "false");
@@ -397,7 +397,7 @@ for (const theme of ["light", "dark"] as const) {
 
 test("UI-stream-fold opens a turn and folds it again", async ({ page }) => {
   await show(page, FOLD, "light");
-  const first = page.getByRole("button", { name: "用时 8 秒" }).first();
+  const first = page.getByRole("button", { name: "用时 8s" }).first();
   await first.click();
   await expect(first).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByText("读取了 2 个文件")).toBeVisible();

@@ -5,6 +5,7 @@
 import { createInstance, type i18n } from "i18next";
 
 import command from "./locales/zh-CN/command.json" with { type: "json" };
+import common from "./locales/zh-CN/common.json" with { type: "json" };
 import composer from "./locales/zh-CN/composer.json" with { type: "json" };
 import host from "./locales/zh-CN/host.json" with { type: "json" };
 import menu from "./locales/zh-CN/menu.json" with { type: "json" };
@@ -22,7 +23,7 @@ export const DEFAULT_LOCALE = "zh-CN";
 
 const resources = {
   "zh-CN": {
-    ...{ command, composer, host, menu, privileged, request, review, settings, shell },
+    ...{ command, common, composer, host, menu, privileged, request, review, settings, shell },
     ...{ sidebar, session, stream, update },
   },
 };

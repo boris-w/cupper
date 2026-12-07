@@ -8,6 +8,7 @@ describe("createI18n", () => {
     expect(i18n.isInitialized).toBe(true);
     expect(NAMESPACES).toEqual([
       "command",
+      "common",
       "composer",
       "host",
       "menu",
@@ -21,7 +22,7 @@ describe("createI18n", () => {
       "stream",
       "update",
     ]);
-    expect(i18n.t("command:new_session")).toBe("新建会话");
+    expect(i18n.t("command:new_session")).toBe("新会话");
     expect(i18n.t("update:ready")).toBe("重启以更新");
   });
 
@@ -31,8 +32,8 @@ describe("createI18n", () => {
 
   test("interpolates values as plain text", () => {
     const i18n = createI18n();
-    expect(i18n.t("command:session_n", { n: 3 })).toBe("第 3 个会话");
-    expect(i18n.t("command:session_n", { n: "<b>&" })).toBe("第 <b>& 个会话");
+    expect(i18n.t("command:session_n", { n: 3 })).toBe("前往会话 3");
+    expect(i18n.t("command:session_n", { n: "<b>&" })).toBe("前往会话 <b>&");
   });
 
   test("keys are semantic codes and every text is a non-empty string", () => {
