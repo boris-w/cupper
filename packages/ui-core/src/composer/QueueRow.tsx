@@ -7,14 +7,14 @@
 import type { PromptBlock, QueueEntry, QueueOp, SessionQueueEditResult } from "@cupper/protocol";
 import { useRef, useState } from "react";
 
-import { useHost, useShell, useT } from "../app/providers";
+import { useHost, usePref, useShell, useT } from "../app/providers";
 import { MoreIcon } from "../components/icons";
 import { Menu, MenuItem } from "../components/Menu";
 import { Tooltip } from "../components/Tooltip";
 import { useToasts } from "../feedback/toaster";
 import { useUi } from "../state/provider";
 import { composing, FOLLOW_UP_QUEUE_PREF } from "./keys";
-import { codeOf, useHintOnce, usePref } from "./send";
+import { codeOf, useHintOnce } from "./send";
 
 const BUTTON =
   "rounded-md px-2 py-0.5 text-fg outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring disabled:text-fg-tertiary disabled:hover:bg-transparent";

@@ -1,5 +1,6 @@
-// Appearance (design 5.7.4, 5.7.7): the theme, the system's or pinned, and
-// the translucent sidebar (T152); the app's icon colour, cupper's own (T252).
+// Appearance (design 5.7.4, 5.7.7): the theme, the system's or pinned, the
+// language (T154) and the translucent sidebar (T152); the app's icon colour,
+// cupper's own (T252).
 // They are UI preferences: the main process follows the theme with the
 // windows' appearance and the icon colour with the Dock icon of the running
 // app; the Finder, Launchpad and notifications keep the bundle's icon. The
@@ -9,6 +10,9 @@ import {
   ICON_COLOUR_PREF,
   ICON_COLOURS,
   iconColour,
+  LANGUAGE_CHOICES,
+  LANGUAGE_PREF,
+  languageChoice,
   THEME_CHOICES,
   THEME_PREF,
   themeChoice,
@@ -17,15 +21,16 @@ import {
   type IconColour,
 } from "@cupper/shell-api";
 
-import { useShell, useT } from "../app/providers";
-import { usePref } from "../composer/send";
+import { usePref, useShell, useT } from "../app/providers";
 import ink from "./icons/ink.png";
 import latte from "./icons/latte.png";
 import matcha from "./icons/matcha.png";
 import mocha from "./icons/mocha.png";
 import night from "./icons/night.png";
 import sky from "./icons/sky.png";
-import { Row, Section, SwitchRow } from "./parts";
+import { ChevronDownIcon } from "../components/icons";
+import { Menu, MenuItem } from "../components/Menu";
+import { BUTTON, Row, Section, SwitchRow } from "./parts";
 
 const ICONS: Record<IconColour, string> = { latte, mocha, sky, matcha, ink, night };
 
@@ -35,6 +40,10 @@ export function AppearanceSection() {
   const chosen = iconColour(usePref(ICON_COLOUR_PREF));
   const theme = themeChoice(usePref(THEME_PREF));
   const translucent = translucentSidebar(usePref(TRANSLUCENT_SIDEBAR_PREF));
+  const language = languageChoice(usePref(LANGUAGE_PREF));
+  /** Each language in its own words; "跟随系统" in the app's. */
+  const named = (choice: string) =>
+    t(`settings:language_${choice.replace("-", "_").toLowerCase()}`);
   return (
     <>
       <Section title={t("settings:look")}>
@@ -62,6 +71,27 @@ export function AppearanceSection() {
               </label>
             ))}
           </div>
+        </Row>
+        <Row label={t("settings:language")}>
+          <Menu
+            trigger={
+              <button type="button" className={`${BUTTON} flex items-center gap-1`}>
+                {named(language)}
+                <ChevronDownIcon />
+              </button>
+            }
+          >
+            {LANGUAGE_CHOICES.map((choice) => (
+              <MenuItem
+                key={choice}
+                radio
+                checked={choice === language}
+                onSelect={() => void api.prefs.set(LANGUAGE_PREF, choice)}
+              >
+                {named(choice)}
+              </MenuItem>
+            ))}
+          </Menu>
         </Row>
         <SwitchRow
           label={t("settings:translucent_sidebar")}

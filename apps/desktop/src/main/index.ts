@@ -32,7 +32,7 @@ import {
 
 import { isReleaseLike } from "../shared/flavor";
 import { followIconColour } from "./app-icon";
-import { followTheme } from "./appearance";
+import { followLanguage, followTheme } from "./appearance";
 import { COMMAND_CHANNEL, HOST_OPEN, NAVIGATE } from "../shared/ipc";
 import { WindowBridges } from "./bridge/bridges";
 import { startHost } from "./host";
@@ -217,18 +217,26 @@ async function ready() {
   // Shutdown, logout and installing an update quit without asking (design 5.7.1).
   powerMonitor.on("shutdown", () => quit.skip());
   autoUpdater.on("before-quit-for-update", () => quit.skip());
-  const text = (i18n = createI18n(app.getPreferredSystemLanguages()[0]));
-  const template = menuTemplate({
-    label: (id, n) => text.t(id, { ns: "command", n }),
-    onCommand: (cmd) => BrowserWindow.getFocusedWindow()?.webContents.send(COMMAND_CHANNEL, cmd),
-    text: (key) => text.t(key, { ns: "menu", app: app.name }),
-    devTools: flavor === "dev",
-    onZoom: (step) => {
-      const window = BrowserWindow.getFocusedWindow();
-      if (window) zoom(window, step);
+  // The menus and the native dialogs in the app's language, again on each change of it.
+  followLanguage({
+    prefs,
+    system: app.getPreferredSystemLanguages()[0],
+    apply: (locale) => {
+      const text = (i18n = createI18n(locale));
+      const template = menuTemplate({
+        label: (id, n) => text.t(id, { ns: "command", n }),
+        onCommand: (cmd) =>
+          BrowserWindow.getFocusedWindow()?.webContents.send(COMMAND_CHANNEL, cmd),
+        text: (key) => text.t(key, { ns: "menu", app: app.name }),
+        devTools: flavor === "dev",
+        onZoom: (step) => {
+          const window = BrowserWindow.getFocusedWindow();
+          if (window) zoom(window, step);
+        },
+      });
+      Menu.setApplicationMenu(Menu.buildFromTemplate(template));
     },
   });
-  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
   if (host) {
     serveWindows(host);
   }

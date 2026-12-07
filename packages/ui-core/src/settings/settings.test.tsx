@@ -13,7 +13,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
 
-import { HostContext, I18nProvider, ShellProvider } from "../app/providers";
+import { HostContext, LocaleProvider, ShellProvider } from "../app/providers";
 import { RouterProvider, useRouter } from "../app/router";
 import { ToasterProvider } from "../feedback/toaster";
 import { DEFAULT_PREFS } from "../layout/layout";
@@ -201,7 +201,7 @@ async function setup({
   };
   render(
     <ShellProvider api={shell} info={await shell.init()}>
-      <I18nProvider locale="zh-CN">
+      <LocaleProvider>
         <ToasterProvider>
           <HostContext value={{ client, state: client.state, handshake: undefined }}>
             <UiProvider ui={ui}>
@@ -214,7 +214,7 @@ async function setup({
             </UiProvider>
           </HostContext>
         </ToasterProvider>
-      </I18nProvider>
+      </LocaleProvider>
     </ShellProvider>,
   );
   await act(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
@@ -509,5 +509,19 @@ describe("UI-theme: the appearance section", () => {
     expect(translucent.getAttribute("aria-checked")).toBe("true");
     await act(async () => fireEvent.click(translucent));
     expect(translucent.getAttribute("aria-checked")).toBe("false");
+  });
+
+  test("the language follows the system unless chosen, and switches the text at once", async () => {
+    const { ui } = await setup();
+    act(() => ui.getState().navigate(toSettings(ui.getState().route, "appearance")));
+    expect(document.documentElement.lang).toBe("zh-CN");
+    screen.getByRole("button", { name: "跟随系统" }).focus();
+    await userEvent.keyboard("{Enter}");
+    const items = screen.getAllByRole("menuitemradio").map((item) => item.textContent);
+    expect(items).toEqual(["跟随系统", "简体中文", "English"]);
+    await act(
+      async () => void fireEvent.click(screen.getByRole("menuitemradio", { name: "English" })),
+    );
+    expect(document.documentElement.lang).toBe("en");
   });
 });

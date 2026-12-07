@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { describe, expect, test } from "vitest";
 
-import { createI18n, DEFAULT_LOCALE, NAMESPACES } from "./i18n";
+import { createI18n, DEFAULT_LOCALE, NAMESPACES, resolveLocale } from "./i18n";
 
 describe("createI18n", () => {
   test("is ready on return, with every feature file as a namespace", () => {
@@ -29,6 +29,15 @@ describe("createI18n", () => {
 
   test("falls back to the default locale", () => {
     expect(createI18n("en-US").t("command:archive")).toBe("归档会话");
+  });
+
+  test("the language: the preference over the system's, Chinese of any script, else English", () => {
+    expect(resolveLocale("system", "zh-Hans-CN")).toBe("zh-CN");
+    expect(resolveLocale("system", "zh-TW")).toBe("zh-CN");
+    expect(resolveLocale("system", "fr-FR")).toBe("en");
+    expect(resolveLocale("system")).toBe("en");
+    expect(resolveLocale("en", "zh-CN")).toBe("en");
+    expect(resolveLocale("zh-CN", "en-US")).toBe("zh-CN");
   });
 
   test("interpolates values as plain text", () => {

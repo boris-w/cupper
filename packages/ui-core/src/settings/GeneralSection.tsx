@@ -4,12 +4,11 @@
 
 import type { SettingsPatch } from "@cupper/protocol";
 
-import { useShell, useT } from "../app/providers";
+import { usePref, useShell, useT } from "../app/providers";
 import { ChevronDownIcon } from "../components/icons";
 import { Menu, MenuItem } from "../components/Menu";
 import { permissionKey, useCached, useDefaultPermission } from "../composer/config";
 import { FOLLOW_UP_QUEUE_PREF, SEND_KEY_PREF, type SendKey } from "../composer/keys";
-import { usePref } from "../composer/send";
 import { BUTTON, Row, Section, SwitchRow, useSettings } from "./parts";
 
 const SEND_KEYS: readonly SendKey[] = ["enter", "mod_enter"];

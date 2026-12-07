@@ -11,7 +11,7 @@ import { StateProvider, UiProvider } from "../state/provider";
 import { Page } from "./pages";
 import { Presence } from "./presence";
 import { SlotsContext, type Slots } from "./slots";
-import { HostProvider, I18nProvider, ShellProvider, ThemeProvider } from "./providers";
+import { HostProvider, LocaleProvider, ShellProvider, ThemeProvider } from "./providers";
 import { RouterProvider, type Route } from "./router";
 
 export interface AppProps {
@@ -29,7 +29,7 @@ export function App({ api, info, slots = {}, initialRoute, onClient }: AppProps)
   useEffect(() => () => store.close(), [store]);
   return (
     <ShellProvider api={api} info={info}>
-      <I18nProvider locale={info.locale}>
+      <LocaleProvider>
         <ThemeProvider>
           <ToasterProvider>
             <HostProvider onClient={onClient}>
@@ -50,7 +50,7 @@ export function App({ api, info, slots = {}, initialRoute, onClient }: AppProps)
             </HostProvider>
           </ToasterProvider>
         </ThemeProvider>
-      </I18nProvider>
+      </LocaleProvider>
     </ShellProvider>
   );
 }
@@ -66,6 +66,5 @@ export async function mount(
     throw new Error("the document has no #root");
   }
   const info = await api.init();
-  document.documentElement.lang = info.locale;
   createRoot(element).render(<App api={api} info={info} slots={slots} onClient={onClient} />);
 }

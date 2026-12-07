@@ -11,9 +11,9 @@ import type {
   SessionCreateResult,
   SessionSendResult,
 } from "@cupper/protocol";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 
-import { useHost, useShell, useT } from "../app/providers";
+import { useHost, usePref, useShell, useT } from "../app/providers";
 import { usePrivileged } from "../feedback/privileged";
 import { useToasts } from "../feedback/toaster";
 import { useStreams, useUi } from "../state/provider";
@@ -235,15 +235,4 @@ async function confirmed(
     params: { command_id: uuidv7(), ...params },
   });
   return done.status === "confirmed" ? (done.result as SessionCreateResult) : undefined;
-}
-
-/** A UI preference from the shell, following later changes. */
-export function usePref(key: string): unknown {
-  const { api, info } = useShell();
-  const [value, setValue] = useState(() => info.prefs[key]);
-  useEffect(
-    () => api.prefs.onChange((changed, next) => changed === key && setValue(next)),
-    [api, key],
-  );
-  return value;
 }

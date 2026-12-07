@@ -7,7 +7,7 @@ import { escapeInvisible, formatDivider, formatStamp } from "@cupper/i18n";
 import type { BlobRef, PromptBlock } from "@cupper/protocol";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { useShell, useT } from "../app/providers";
+import { useLocale, useT } from "../app/providers";
 import { ChevronDownIcon, CopyIcon } from "../components/icons";
 import { useBlobText } from "../state/blob";
 import { useStreamActions } from "../stream/actions";
@@ -156,8 +156,8 @@ function CopyButton({ text, className = "" }: { text: string; className?: string
 
 /** "今天 14:05", centred, above a turn after a long gap. */
 function TimeDividerRow({ row }: { row: RowOf<"time_divider"> }) {
-  const { info } = useShell();
-  const { day, time } = formatDivider(row.at, Date.now(), info.locale);
+  const locale = useLocale();
+  const { day, time } = formatDivider(row.at, Date.now(), locale);
   return (
     <div role="separator" className="flex justify-center py-4 text-sm text-fg-tertiary select-none">
       <time dateTime={new Date(row.at).toISOString()}>
@@ -169,12 +169,12 @@ function TimeDividerRow({ row }: { row: RowOf<"time_divider"> }) {
 
 /** Under a completed turn's answer: copy it, and when the turn ended; the last turn's always shows. */
 function TurnFooterRow({ row }: { row: RowOf<"turn_footer"> }) {
-  const { info } = useShell();
+  const locale = useLocale();
   const shown = row.last ? "" : "opacity-0 hover:opacity-100 focus-within:opacity-100";
   return (
     <div className={`flex items-center gap-2 text-sm text-fg-tertiary ${shown}`}>
       <CopyButton text={row.text} />
-      <span>{formatStamp(row.endedAt, Date.now(), info.locale)}</span>
+      <span>{formatStamp(row.endedAt, Date.now(), locale)}</span>
     </div>
   );
 }

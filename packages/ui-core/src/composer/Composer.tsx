@@ -15,7 +15,7 @@ import {
 } from "react";
 import { useStore } from "zustand";
 
-import { useT } from "../app/providers";
+import { usePref, useT } from "../app/providers";
 import { useRouter } from "../app/router";
 import { startup } from "../app/startup";
 import { Alert } from "../components/Alert";
@@ -27,7 +27,7 @@ import { useStreams, useUi } from "../state/provider";
 import { EXTENSIONS, OverlayContext } from "./extensions";
 import { composing, escapeAction, SEND_KEY_PREF, sendAction, type SendAction } from "./keys";
 import { thumbnail } from "./thumbnails";
-import { NEW_DRAFT, usePref, useSend, useSessionState, type NewSession } from "./send";
+import { NEW_DRAFT, useSend, useSessionState, type NewSession } from "./send";
 
 const NONE: readonly PromptBlock[] = [];
 /** How long a steer waits on its answer before the composer says so. */

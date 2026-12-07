@@ -21,6 +21,21 @@ import update from "./locales/zh-CN/update.json" with { type: "json" };
 
 export const DEFAULT_LOCALE = "zh-CN";
 
+/** The app's languages (UI-5): Simplified Chinese, and English for every other. */
+export const LOCALES = ["zh-CN", "en"] as const;
+
+export type Locale = (typeof LOCALES)[number];
+
+/**
+ * The app's language for a preference, `system` or one of `LOCALES`, and the
+ * system's preferred language: Chinese of any script is the app's Chinese,
+ * any other language English.
+ */
+export function resolveLocale(choice: string, system = ""): Locale {
+  const wanted = choice === "system" ? system : choice;
+  return wanted.toLowerCase().startsWith("zh") ? "zh-CN" : "en";
+}
+
 const resources = {
   "zh-CN": {
     ...{ command, common, composer, host, menu, privileged, request, review, settings, shell },
