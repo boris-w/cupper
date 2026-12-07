@@ -90,6 +90,8 @@ let quitting = false;
 let host: ReturnType<typeof startHost> | undefined;
 let i18n: ReturnType<typeof createI18n> | undefined;
 const t: Translate = (key, values) => (i18n ??= createI18n()).t(key, values);
+/** Settles once the menus and the native dialogs have the app's language. */
+const language = Promise.withResolvers<undefined>();
 const quit = new QuitGuard(quitHost, (status) => confirmQuit(t, status));
 const navigation = new WindowNavigation((target) => mainWindow?.webContents.send(NAVIGATE, target));
 
@@ -169,7 +171,8 @@ function start() {
         state.status === "failed" && ["unauthenticated", "host_unverified"].includes(state.reason);
       if (unverified && flavor !== "release") {
         const dialogs = { confirm: () => confirmRestart(t), refused: () => tellRestartRefused(t) };
-        void app.whenReady().then(() => host?.restart(dialogs));
+        // Not before the language: the dialog can come while the app starts.
+        void language.promise.then(() => host?.restart(dialogs));
       }
     });
   } catch (error) {
@@ -235,6 +238,7 @@ async function ready() {
         },
       });
       Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+      language.resolve(undefined);
     },
   });
   if (host) {
