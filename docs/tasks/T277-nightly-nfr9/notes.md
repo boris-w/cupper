@@ -1,0 +1,21 @@
+# T277 笔记
+
+## 原因（2026-12-07）
+
+### E2E-NFR9-cli-crash（每晚必挂）
+
+- run 47719517988 和 45322640152 的报错一样：`buttons` 比期望多了一个。
+- 原因：T272 的 C8 给出错卡片加了"显示详情"，用来展开 agent 自带的文本（stderr 尾部）。CLI 崩溃时 error 里有这段文本，所以卡片上多了这个按钮。adapter-crash 的错误里没有这段文本，所以那个用例一直是通过的。
+- 改法（`9f0db5ef`）：`broken()` 只收集卡片上的"动作"。"显示详情"是带 `aria-expanded` 的展开按钮，用 `button:not([aria-expanded])` 把它排除在外，期望仍然只有"重试"。同一个辅助函数也用于 adapter-crash，两个用例都按新写法判断。
+
+### E2E-S3（两晚）
+
+- 46606985771 的 error-context：卡在 `review.locator("[data-utility-button]").click()`，等了 30 秒也没等到那个"+"。45923466567 的 Playwright 产物已过期，job 日志里是同一行超时。
+- 原因：与 T260 相同。审查文档先画纯文本行，高亮之后再画一遍，换掉原来的行，悬停时出现的"+"也随之消失。用例只等到"line 19 changed"可见，也就是纯文本那一遍画完，就去悬停、点击；如果高亮恰好在这时完成，"+"就没了。
+- 改法（`1dc73cd9`）：照 T260 的 `reviewing()`，悬停之前先等 `[data-line] span[style]` 出现。
+
+## 只挂过一晚的三项（只记录）
+
+- **E2E-composer-steer-default**（45322640152）：报错 `round the page without reaching the request panel: 会话菜单 → 设置 → 设置`。"设置"出现了两次，说明按 Tab 以后读焦点时，焦点还没有移动。这是 **T270 写的 `activatePanel` 的竞态**：`press` 经 `sendInputEvent` 发出按键，按键是异步到达页面的，紧接着读 `document.activeElement` 可能还是上一站，于是被误判成"绕了一圈"。改法：每按一下 Tab，就轮询等焦点离开上一站，再判断是不是已经经过的元素。约 +8 行。是否在本任务里修，请编排者定。
+- **E2E-SEC-fake-host**（45923466567）：产物已过期，日志里只有失败的用例名，看不到原因。
+- **E2E-slash-commands**（46908916788）：输入 `/zz` 后，20 秒内没有出现斜杠菜单（快照里输入框是 `/zz`，没有 listbox）。菜单只在会话的能力里有命令时才打开，看来那一次命令列表一直没有到会话。没有再查下去。
