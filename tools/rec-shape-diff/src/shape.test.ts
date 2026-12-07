@@ -90,6 +90,17 @@ describe("UNIT-rec-shape-diff", () => {
       "updates: +plan -",
       "meta: +session/update params.update._meta.a,session/update params.update._meta.a.b,session/update params.update._meta.a.b[].c -",
     ]);
+    // A tool's own result: its keys are the tool's, not the adapter's.
+    const tool = (toolResponse: Message) => ({
+      method: "session/update",
+      params: { update: { sessionUpdate: "plan", _meta: { claudeCode: { toolResponse } } } },
+    });
+    const bash = differs(add(["recv", tool({ stdout: "", interrupted: false })]));
+    expect(differs(add(["recv", tool({ filePath: "a", content: { lines: [] } })]))).toEqual(bash);
+    expect(bash).toEqual([
+      "updates: +plan -",
+      "meta: +session/update params.update._meta.claudeCode,session/update params.update._meta.claudeCode.toolResponse -",
+    ]);
     expect(differs(turn({ options: ["allow-once", "allow-always"] }))).toEqual([
       "options: +allow-always (allow_always) -reject (reject)",
     ]);
