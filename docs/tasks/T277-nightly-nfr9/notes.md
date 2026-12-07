@@ -16,6 +16,6 @@
 
 ## 只挂过一晚的三项（只记录）
 
-- **E2E-composer-steer-default**（45322640152）：报错 `round the page without reaching the request panel: 会话菜单 → 设置 → 设置`。"设置"出现了两次，说明按 Tab 以后读焦点时，焦点还没有移动。这是 **T270 写的 `activatePanel` 的竞态**：`press` 经 `sendInputEvent` 发出按键，按键是异步到达页面的，紧接着读 `document.activeElement` 可能还是上一站，于是被误判成"绕了一圈"。改法：每按一下 Tab，就轮询等焦点离开上一站，再判断是不是已经经过的元素。约 +8 行。是否在本任务里修，请编排者定。
+- **E2E-composer-steer-default**（45322640152）：报错 `round the page without reaching the request panel: 会话菜单 → 设置 → 设置`。"设置"出现了两次，说明按 Tab 以后读焦点时，焦点还没有移动。这是 **T270 写的 `activatePanel` 的竞态**：`press` 经 `sendInputEvent` 发出按键，按键是异步到达页面的，紧接着读 `document.activeElement` 可能还是上一站，于是被误判成"绕了一圈"。改法：每按一下 Tab，就轮询等焦点离开上一站，再判断是不是已经经过的元素。编排者决定在本任务里修，已改（`activatePanel` 每按一下 Tab 先等焦点离开上一站，调用方式不变）。
 - **E2E-SEC-fake-host**（45923466567）：产物已过期，日志里只有失败的用例名，看不到原因。
 - **E2E-slash-commands**（46908916788）：输入 `/zz` 后，20 秒内没有出现斜杠菜单（快照里输入框是 `/zz`，没有 listbox）。菜单只在会话的能力里有命令时才打开，看来那一次命令列表一直没有到会话。没有再查下去。
