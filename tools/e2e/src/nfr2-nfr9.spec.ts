@@ -55,8 +55,9 @@ async function broken(cupper: Cupper, script: string, code: string) {
   const t = await texts(cupper);
   const alert = cupper.window.getByRole("alert").filter({ hasText: t(`stream:error_${code}`) });
   await expect(alert).toBeVisible();
-  // What to do, while the failed turn is the last one.
-  const buttons = await alert.getByRole("button").allTextContents();
+  // What to do, while the failed turn is the last one: its actions, not the
+  // disclosure of the agent's own text, a button with aria-expanded (T272).
+  const buttons = await alert.locator("button:not([aria-expanded])").allTextContents();
   const again = await cupper.cli.run(["send", id(stream), "say again", "--wait"]);
   expect(again.code, again.stderr).toBe(0);
   await expect(cupper.window.locator("main").getByText("again", { exact: true })).toBeVisible();

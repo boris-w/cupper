@@ -196,6 +196,50 @@ describe("UNIT-sanitize-codex-mcp", () => {
   });
 });
 
+describe("UNIT-sanitize-codex-mcp, Claude's names", () => {
+  const update = (u: object) => ({ msg: { method: "session/update", params: { update: u } } });
+  // Made-up MCP servers, each named in one of the ways Claude names them, then in other spellings.
+  const pending = { pending_mcp_servers: ["acme-tracker"] };
+  const failed = { failed_mcp_servers: [{ name: "claude.ai Zeta Docs", error: "skipped" }] };
+  const connecting =
+    "No matching deferred tools found. Some MCP servers are still connecting: widget_hub, notesVault. Their tools will become available.";
+  const FRAMES: [string, object][] = [
+    ["recv", update({ _meta: { claudeCode: { toolResponse: { ...pending, ...failed } } } })],
+    ["recv", update({ rawOutput: connecting })],
+    ["recv", update({ sessionUpdate: "tool_call", title: "mcp__orbit_cal__list_events" })],
+    [
+      "recv",
+      update({
+        text: "ACME_TRACKER, claude_ai_Zeta_Docs, Widget Hub, notes-vault, Orbit Cal; a widget hubcap",
+      }),
+    ],
+  ];
+
+  test("takes the names from the server lists, the connecting notice and tool names", () => {
+    const { result, read } = sanitize({ "claude.jsonl": record(FRAMES) });
+    expect(result.findings).toEqual([]);
+    const text = read("claude.jsonl");
+    expect(text).not.toMatch(/acme.?tracker|zeta.?docs|widget.?hub\b|notes.?vault|orbit.?cal/i);
+    const [lists, notice, title, prose] = text
+      .trim()
+      .split("\n")
+      .slice(1)
+      .map((l) => JSON.parse(l).msg.params.update);
+    expect(lists._meta.claudeCode.toolResponse).toEqual({
+      pending_mcp_servers: ["<mcp server>"],
+      failed_mcp_servers: [{ name: "<mcp server>", error: "skipped" }],
+    });
+    expect(notice.rawOutput).toBe(
+      connecting.replace("widget_hub, notesVault", "<redacted>, <redacted>"),
+    );
+    expect(title.title).toBe("mcp__<redacted>");
+    expect(prose.text).toBe(
+      "<redacted>, <redacted>, <redacted>, <redacted>, <redacted>; a widget hubcap",
+    );
+    expect(sanitize({ "claude.jsonl": text }).read("claude.jsonl")).toBe(text);
+  });
+});
+
 describe("UNIT-sanitize-across-chunks", () => {
   const update = (u: object) => ["recv", { msg: { params: { sessionId: session, update: u } } }];
   const chunk = (kind: string, text: string, messageId?: string) =>

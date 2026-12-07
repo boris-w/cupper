@@ -5,7 +5,8 @@
  * on (home, user, temporary directory, host names), the temporary roots of
  * the recorded run and a local terms file, so this code holds no personal
  * data. Session IDs become `session-NN`; the names of the user's MCP servers,
- * taken from where Codex shows them, become `<redacted>` wherever they occur.
+ * taken from where Codex and Claude show them, become `<redacted>` wherever
+ * they occur.
  * A text streamed over several frames is redacted once more, folded.
  * Running it on its own output changes nothing.
  */
@@ -142,11 +143,18 @@ const OPAQUE: Rule = [
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Codex's warnings quote MCP servers' config keys; its MCP client's errors name them. */
+/**
+ * Codex's warnings quote MCP servers' config keys; its MCP client's errors name
+ * them. Claude's tool names hold them (`mcp__<server>__<tool>`).
+ */
 const SERVER_IN_TEXT = [
   /\bmcp_servers\.([A-Za-z0-9_-]+)/g,
   /\bOAuth tokens for server ([A-Za-z0-9_-]+)/g,
+  /\bmcp__([A-Za-z0-9-]+(?:_[A-Za-z0-9-]+)*)__/g,
 ];
+
+/** Claude lists the servers a tool cannot use yet: "Some MCP servers are still connecting: a, b." */
+const SERVERS_IN_TEXT = /\bMCP servers are still connecting: (.+?)\.(?:\s|$)/g;
 
 /**
  * The names in any spelling (`foo_bar`, `fooBar`, `FOO-BAR`, `foo bar`), not
@@ -173,7 +181,7 @@ export class Sanitizer {
   readonly #rules: Rule[];
   /** Session ID -> `session-NN`, filled from every input before anything is written. */
   readonly #sessions = new Map<string, string>();
-  /** Names of the user's MCP servers that Codex shows, likewise; `#names` matches them. */
+  /** Names of the user's MCP servers that Codex and Claude show, likewise; `#names` matches them. */
   readonly #servers = new Set<string>();
   #names: RegExp | null | undefined;
   /** Every rule `#scrubString` applies, in order: set once every input is collected. */
@@ -186,11 +194,12 @@ export class Sanitizer {
 
   /** Session IDs and MCP server names, to redact wherever they occur. */
   collect(v: Json): void {
-    // A placeholder such as `<redacted>` is no name.
+    // A placeholder such as `<redacted>` is no name; "claude.ai Docs" is one.
     const server = (name: unknown) =>
-      typeof name === "string" && /^[A-Za-z0-9][\w.-]*$/.test(name) && this.#servers.add(name);
+      typeof name === "string" && /^[A-Za-z0-9][\w. -]*$/.test(name) && this.#servers.add(name);
     if (typeof v === "string") {
       for (const re of SERVER_IN_TEXT) for (const m of v.matchAll(re)) server(m[1]);
+      for (const m of v.matchAll(SERVERS_IN_TEXT)) m[1]?.split(/,\s*/).forEach(server);
       return;
     }
     if (Array.isArray(v)) return v.forEach((x) => this.collect(x));
@@ -202,6 +211,10 @@ export class Sanitizer {
       if (typeof v.title === "string") server(/^mcp\.([^.]+)\./.exec(v.title)?.[1]);
     }
     for (const [k, x] of Object.entries(v)) {
+      // Claude's tool results list servers: `pending_mcp_servers`, `failed_mcp_servers`.
+      if (/mcp_servers$/i.test(k) && Array.isArray(x)) {
+        x.forEach((e) => server(typeof e === "string" ? e : e?.name));
+      }
       if (k === "sessionId" && typeof x === "string" && UUID.test(x) && !this.#sessions.has(x)) {
         this.#sessions.set(x, `session-${String(this.#sessions.size + 1).padStart(2, "0")}`);
       }
@@ -218,7 +231,8 @@ export class Sanitizer {
         alias,
       ]);
       const names: Rule[] = this.#names ? [[this.#names, "<redacted>"]] : [];
-      this.#all = [...sessions, ...names, ...this.#rules, OPAQUE];
+      // The rules first: `mcp__<server>__<tool>` goes whole, not just its server.
+      this.#all = [...sessions, ...this.#rules, ...names, OPAQUE];
     }
     const frames = lines.map((line) => this.#scrub(structural(JSON.parse(line))));
     for (const pieces of streams(frames)) {

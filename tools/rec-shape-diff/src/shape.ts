@@ -6,7 +6,9 @@
  * - `methods`: each method with its direction, `send` to the adapter or `recv`;
  * - `updates`: the `sessionUpdate` kinds of `session/update`;
  * - `meta`: the key paths inside every `_meta`, with the method and the part
- *   (params, result, error) they are in, arrays as `[]`;
+ *   (params, result, error) they are in, arrays as `[]`; a `toolResponse`
+ *   (Claude's tool's own result) without the keys under it, which each tool
+ *   has its own of;
  * - `options`: the `optionId` of each permission option, with its kind;
  * - `stops`: the `stopReason` of prompt results;
  * - `errors`: the error codes, with the method they answer.
@@ -29,7 +31,7 @@ function paths(value: unknown, at: string, out: Set<string>): void {
   if (!isNode(value)) return;
   for (const [key, child] of Object.entries(value)) {
     out.add(`${at}.${key}`);
-    paths(child, `${at}.${key}`, out);
+    if (key !== "toolResponse") paths(child, `${at}.${key}`, out);
   }
 }
 
