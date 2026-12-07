@@ -274,9 +274,15 @@ test("E2E-S3: the agent's change reviewed, commented on, staged by hunk and comm
   const review = await reviewDocument(cupper);
   await expect(review.getByText("line 19 changed")).toBeVisible();
 
-  // A comment on a line rides the next message.
-  await review.locator("[data-line]").nth(1).hover();
-  await review.locator("[data-utility-button]").click();
+  // A comment on a line rides the next message. Plain text has no colours to
+  // wait for, and a later drawing of the lines (the hunks' rows, the worker's
+  // tokens) leaves the "+" of a line hovered before in the lines it took away,
+  // until the pointer moves onto another line (T277).
+  await expect(async () => {
+    await review.locator("[data-line]").first().hover();
+    await review.locator("[data-line]").nth(1).hover();
+    await review.locator("[data-utility-button]").click({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
   const box = review.getByRole("textbox", { name: t("review:doc_comment") });
   await box.fill("name it better");
   await box.press("Meta+Enter");
