@@ -79,7 +79,7 @@ async function show(
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`UI-request-panel permission, ready, ${theme}`, async ({ page }) => {
+  test(`UI-request-panel permission, ready, ${theme}`, { tag: "@locale" }, async ({ page }) => {
     await show(page, PERMISSION, true, theme);
     await expect(page).toHaveScreenshot(`request-permission-${theme}.png`);
   });

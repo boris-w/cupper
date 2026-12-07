@@ -1,7 +1,7 @@
 import type { EventBody } from "@cupper/protocol";
 import { expect, test, type Page } from "@playwright/test";
 
-import { open } from "./serve";
+import { open, text } from "./serve";
 
 /** 12 s before the page's fixed clock (`open`). */
 const STARTED = Date.parse("2026-01-01T09:00:00+08:00") - 12_000;
@@ -320,7 +320,7 @@ async function show(page: Page, stream: EventBody[], theme: "light" | "dark") {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`UI-stream-markdown ${theme}`, async ({ page }) => {
+  test(`UI-stream-markdown ${theme}`, { tag: "@locale" }, async ({ page }) => {
     await show(page, MARKDOWN, theme);
     await expect(page.getByText("改动概要")).toBeVisible();
     await expect(page.locator("pre[data-highlighted]")).toBeVisible();
@@ -366,10 +366,11 @@ for (const theme of ["light", "dark"] as const) {
     expect(await page.evaluate(() => window.cupperViolations)).toEqual([]);
   });
 
-  test(`UI-error ${theme}`, async ({ page }) => {
+  test(`UI-error ${theme}`, { tag: "@locale" }, async ({ page }) => {
     await show(page, ERRORS, theme);
-    await expect(page.getByRole("button", { name: "重试" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "复制命令" })).toBeVisible();
+    const t = text();
+    await expect(page.getByRole("button", { name: t("stream:retry") })).toBeVisible();
+    await expect(page.getByRole("button", { name: t("stream:copy_command") })).toBeVisible();
     await expect(page).toHaveScreenshot(`stream-error-${theme}.png`);
     expect(await page.evaluate(() => window.cupperViolations)).toEqual([]);
   });

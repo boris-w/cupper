@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@cupper/host-client": "workspace:*",
+    "@cupper/i18n": "workspace:*",
     "@cupper/protocol": "workspace:*",
     "@cupper/shell-api": "workspace:*",
     "@cupper/ui-core": "workspace:*",

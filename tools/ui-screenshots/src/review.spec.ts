@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { open, violations } from "./serve";
+import { open, text, violations } from "./serve";
 
 const file = (path: string, additions: number, deletions: number, change = "update") => ({
   ...{ path, additions, deletions },
@@ -60,7 +60,8 @@ function fileDiff(f: File, text = (i: number) => `    let value_${i} = compute($
 }
 
 /** The review document's frame in the page, to locate in and to evaluate in. */
-const reviewFrame = (page: Page) => page.frameLocator('iframe[title="变更详情"]');
+const reviewFrame = (page: Page) =>
+  page.frameLocator(`iframe[title="${text()("review:doc_title")}"]`);
 const reviewDocument = (page: Page) =>
   page.frames().find((frame) => frame.url().startsWith("https://cupper-review.test/"));
 
@@ -96,8 +97,9 @@ async function show(
     [diffs, changed, extra, hunks] as const,
   );
   // By its label, as an open menu hides the rest of the page from the accessibility tree.
-  const panel = page.locator('aside[aria-label="侧边面板"]');
-  await expect(panel.getByRole("button", { name: "查阅来源" })).toBeVisible();
+  const t = text();
+  const panel = page.locator(`aside[aria-label="${t("shell:side_panel")}"]`);
+  await expect(panel.getByRole("button", { name: t("review:source") })).toBeVisible();
   if (diffs.unstaged?.files.length) {
     await expect(reviewFrame(page).locator("[data-line]").first()).toBeVisible();
   }
@@ -112,14 +114,16 @@ async function scope(page: Page, name: string) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`UI-review-panel unstaged ${theme}: the scope, the counts and the bulk actions`, async ({
-    page,
-  }) => {
-    const panel = await show(page, { theme });
-    await expect(panel.getByRole("button", { name: "暂存全部" })).toBeVisible();
-    await expect(panel).toHaveScreenshot(`review-unstaged-${theme}.png`);
-    expect(await violations(page)).toEqual([]);
-  });
+  test(
+    `UI-review-panel unstaged ${theme}: the scope, the counts and the bulk actions`,
+    { tag: "@locale" },
+    async ({ page }) => {
+      const panel = await show(page, { theme });
+      await expect(panel.getByRole("button", { name: text()("review:stage_all") })).toBeVisible();
+      await expect(panel).toHaveScreenshot(`review-unstaged-${theme}.png`);
+      expect(await violations(page)).toEqual([]);
+    },
+  );
 
   test(`UI-review-panel revert ${theme}: the confirmation over the pill`, async ({ page }) => {
     const panel = await show(page, { theme });

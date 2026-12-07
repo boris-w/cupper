@@ -1,7 +1,7 @@
 import type { EventBody } from "@cupper/protocol";
 import { expect, test } from "@playwright/test";
 
-import { open, violations } from "./serve";
+import { open, text, violations } from "./serve";
 
 /**
  * The index the pages show: Claude running; Codex without its CLI and logged
@@ -89,25 +89,31 @@ const INDEX = [
   },
 ];
 
-/** Each page: its test, a section on it and what that section shows once loaded. */
+/**
+ * Each page: its test, a section on it and what that section shows once
+ * loaded, as text keys where the app's text (`ns:key`). General and
+ * appearance run in English too (UI-locale).
+ */
 const PAGES = [
-  ["general", "UI-settings-general", "电源", "agent 工作时防止休眠"],
-  ["notifications", "UI-settings-general", "什么时候通知", "需要你处理时"],
-  ["appearance", "UI-icon-colour", "图标", "图标颜色"],
-  ["storage", "UI-settings-general", "占用空间", "1.0 MB"],
-  ["agents", "UI-settings-agents", "Codex", "没有找到 CLI"],
-  ["archived", "UI-settings-archived", "会话", "Fix the build"],
-  ["connections", "UI-settings-archived", "本机客户端", "弱认证"],
-  ["cli", "UI-settings-cli", "安装", "在终端里使用 cupper"],
+  ["general", "UI-settings-general", "settings:power", "settings:prevent_idle_sleep"],
+  ["notifications", "UI-settings-general", "settings:notify_when", "settings:notify_needs_action"],
+  ["appearance", "UI-icon-colour", "settings:icon", "settings:icon_colour"],
+  ["storage", "UI-settings-general", "settings:storage", "1.0 MB"],
+  ["agents", "UI-settings-agents", "Codex", "composer:agent_cli_missing"],
+  ["archived", "UI-settings-archived", "settings:sessions", "Fix the build"],
+  ["connections", "UI-settings-archived", "settings:clients", "settings:weak_auth"],
+  ["cli", "UI-settings-cli", "settings:cli_section", "settings:cli_label"],
 ] as const;
 
 for (const theme of ["light", "dark"] as const) {
   for (const [section, id, region, shows] of PAGES) {
-    test(`${id} ${section} ${theme}`, async ({ page }) => {
+    const english = section === "general" || section === "appearance";
+    test(`${id} ${section} ${theme}`, { tag: english ? "@locale" : [] }, async ({ page }) => {
       await open(page, { info: { theme }, streams: { index: INDEX as EventBody[] } });
       const target = { kind: "settings", section };
       await page.evaluate((target) => window.cupperShell.navigate(target), target);
-      await expect(page.getByRole("region", { name: region })).toContainText(shows);
+      const say = (value: string) => (value.includes(":") ? text()(value) : value);
+      await expect(page.getByRole("region", { name: say(region) })).toContainText(say(shows));
       await expect(page).toHaveScreenshot(`settings-${section}-${theme}.png`);
       expect(await violations(page)).toEqual([]);
     });
