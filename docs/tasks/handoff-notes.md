@@ -652,3 +652,4 @@
 | 以后的复刻度任务 | 截图基线里还没有带时间分隔的图：样例的几轮都在固定时钟前十几秒内开始和结束，分隔只由单元测试覆盖；要在截图里看到，加一个"上一轮在一小时前结束"的样例 | T272 |
 | T154 | 共用 Dialog 的"取消"文案在 `session` 命名空间，提交弹窗现在也用它，做英文时挪到通用的命名空间 | T276 |
 | 以后的界面任务 | 从会话行的右键菜单打开的弹窗，按键关闭后焦点落回 body：右键菜单的触发点是会话行本身，没有触发按钮可交还，可以交还给会话行的按钮；`review/RevertConfirm` 是嵌在页面里的确认卡片，圆角仍是 20 | T276 |
+| T113 | codex 0.172.0–0.174.0（T278）：T274 的 Codex 剧本用到的方法逐个没变，真实运行不受影响；新增 `apiKeySpendLimitExceeded`、`projectSpendLimitExceeded`、`organizationSpendLimitExceeded` 应和 `usageLimitExceeded` 一样归为额度用尽，codex-acp 2.2.2 落到 `provider_error` | T278 |
