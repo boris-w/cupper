@@ -432,9 +432,9 @@ v1.4 按用户决定 F1–F6（`docs/meetings/2026-10-19-ui-fidelity/minutes.md`
     - 内容区最大宽 768，水平居中，分节间距 40；
     - 设置行左边是标签（medium）加说明，右边是控件；开关 32 × 19。
   - 分区：
-    - 通用：默认权限（按 agent 各一个，选项来自 `agents/capabilities` 的缓存，存 `sessions.default_permission.<agent>`；新建会话页据此预选，完全访问每次新建仍经原生确认，Q44）、发送快捷键、跟进消息默认排队、语言、防休眠等；
+    - 通用：默认权限（按 agent 各一个，选项来自 `agents/capabilities` 的缓存，存 `sessions.default_permission.<agent>`；新建会话页据此预选，完全访问每次新建仍经原生确认，Q44）、发送快捷键、跟进消息默认排队、防休眠等；
     - 通知；
-    - 外观：主题、半透明侧边栏、图标颜色（cupper 特有：六套配色，默认拿铁；说明里写明只改变 App 运行时 Dock 里的图标，T252）；
+    - 外观：主题、语言（跟随系统、简体中文、English，T154）、半透明侧边栏、图标颜色（cupper 特有：六套配色，默认拿铁；说明里写明只改变 App 运行时 Dock 里的图标，T252）；
     - 已归档会话；
     - agent 状态（cupper 特有）：CLI 路径与版本、适配器版本、登录状态、运行时、配置目录的校验结果、资源占用、重启；
     - 连接与设备：已连接的客户端、弱认证说明；
@@ -630,13 +630,17 @@ M1a 的消息流、store、订阅策略、HostPort 生命周期都按这里的�
 
 **本地化**（UI-5）：
 
-- `@cupper/i18n` 基于 i18next，zh-CN 和 en 两套文案。
-- 跟随系统语言：主进程用 `app.getPreferredSystemLanguages()` 取得，设置里可以覆盖。
+- `@cupper/i18n` 基于 i18next，zh-CN 和 en 两套文案（T154），每个功能一个命名空间、一个 JSON 文件；几处共用的词（如"取消"）放在 `common`。
+- 两套文案的键必须一致（英文的复数 `_one`、`_other` 算一个键），同一个文件里不能有重复的键，都由 i18n 的单元测试检查；缺键、多键都会让测试失败。找不到的语言回落到 zh-CN。
+- 选语言：偏好 `appearance.language` 取 `system`（默认）、`zh-CN` 或 `en`，在设置 → 外观的"语言"一行修改。`resolveLocale(偏好, 系统语言)` 是唯一的规则：取 `system` 时看系统语言（主进程用 `app.getPreferredSystemLanguages()[0]`，经 `ShellInfo.locale` 交给窗口），`zh` 开头的用 zh-CN，其他一律用 en。
+- 换语言不用重启、不重载窗口：主进程监听这个偏好，重建菜单，原生确认框改用新的文案；窗口重新取文案，并设置 `<html lang>`（HTML 文件里不写死 `lang`）；审查文档按新语言重新加载。e2e 的 `texts()` 读窗口的 `lang` 取文案，所以英文系统的 runner 上用例按英文断言。
 - 日期、时长、数字用 `Intl`。
 - 宿主下发的语义码（工具类型、错误码、提示码、恢复指引）在这里映射成文案，例如 `{tool_kind: read, paths: [a.rs]}` 显示为"已读取 a.rs"。
 - 中文文案的措辞参照 Codex 本机的简体中文译文（ui-spec 第 4 节），但由我们自己写。
+- 英文措辞参照 Codex 的英文界面（如"Worked for …""Allow … to run this command?"），菜单的标准项用 macOS 的叫法。
 - 主进程的原生确认框和审查文档用同一份文案。
-- **从 M1a 第一天起所有文案都走 i18n 的键**，M1a 只做一种语言。
+- **所有文案都走 i18n 的键**（M1a 起）。
+- 截图回归（UI-locale）：全部用例用中文截图；标了 `@locale` 的代表页面（约 11 个，亮暗各一张）再用英文截一遍，存成 `<名>-en.png`，主要检查英文有没有撑破布局。
 
 **主题**（UI-3）：
 

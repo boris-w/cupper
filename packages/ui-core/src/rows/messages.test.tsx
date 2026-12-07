@@ -135,11 +135,11 @@ describe("UNIT-md-injection", () => {
       "已编辑 a.rs 等 2 个文件",
       "lookup",
       "运行了 2 条命令，读取了 1 个文件",
-      "已思考 1 分 5 秒",
+      "已思考 1m 5s",
       "显示详情",
     ]);
     await userEvent.click(screen.getAllByRole("button")[0] as HTMLElement);
-    await userEvent.click(screen.getByText("已思考 1 分 5 秒"));
+    await userEvent.click(screen.getByText("已思考 1m 5s"));
     expect(screen.getByText("退出码 1")).toBeTruthy();
     expect(screen.getByText("plan\\u{200B}")).toBeTruthy();
     // The agent's own text, such as stderr's tail, folds until asked for (T272).

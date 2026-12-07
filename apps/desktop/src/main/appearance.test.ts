@@ -1,7 +1,7 @@
-import { THEME_PREF, themeChoice } from "@cupper/shell-api";
+import { LANGUAGE_PREF, THEME_PREF, themeChoice } from "@cupper/shell-api";
 import { describe, expect, test } from "vitest";
 
-import { followTheme } from "./appearance";
+import { followLanguage, followTheme } from "./appearance";
 import type { PrefsListener } from "./prefs";
 
 describe("UI-theme: the theme the settings pin", () => {
@@ -33,5 +33,27 @@ describe("UI-theme: the theme the settings pin", () => {
     stop();
     change(THEME_PREF, "dark");
     expect(theme.themeSource).toBe("system");
+  });
+});
+
+describe("UI-locale: the menus' and the dialogs' language", () => {
+  test("the preference over the system's, at start and on each change of it", () => {
+    const listeners = new Set<PrefsListener>();
+    const applied: string[] = [];
+    const stop = followLanguage({
+      prefs: {
+        snapshot: () => ({}),
+        onChange: (listener) => (listeners.add(listener), () => listeners.delete(listener)),
+      },
+      system: "zh-Hans-CN",
+      apply: (locale) => applied.push(locale),
+    });
+    const change = (key: string, value: unknown) => listeners.forEach((l) => l(key, value));
+    change(THEME_PREF, "dark");
+    change(LANGUAGE_PREF, "en");
+    change(LANGUAGE_PREF, "klingon");
+    stop();
+    change(LANGUAGE_PREF, "en");
+    expect(applied).toEqual(["zh-CN", "en", "zh-CN"]);
   });
 });

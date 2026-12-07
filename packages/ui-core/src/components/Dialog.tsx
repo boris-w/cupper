@@ -79,7 +79,7 @@ export function Dialog(props: {
         <fieldset disabled={props.busy} className="flex items-center justify-end gap-2">
           {props.note && <span className="mr-auto text-fg-tertiary">{props.note}</span>}
           <button type="button" onClick={props.onClose} className={SECONDARY}>
-            {t("session:cancel")}
+            {t("common:cancel")}
           </button>
           {props.actions}
         </fieldset>

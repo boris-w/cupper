@@ -1,0 +1,7 @@
+{
+  "checking": "Checking for updates",
+  "downloading": "Downloading the update",
+  "ready": "Restart to Update",
+  "installing": "Installing the update",
+  "error": "Update failed"
+}

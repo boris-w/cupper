@@ -7,8 +7,9 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 
 import type { MethodFixture } from "@cupper/host-client/mock";
+import { createI18n } from "@cupper/i18n";
 import { mainDocumentCsp, reviewDocumentCsp } from "@cupper/shell-api";
-import type { Page } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 
 import type { PageFixture } from "./fixture";
 
@@ -27,6 +28,12 @@ const TYPES: Record<string, string> = {
 const METHODS = JSON.parse(
   readFileSync(resolve(import.meta.dirname, "../../../protocol/fixtures/methods.json"), "utf8"),
 ) as MethodFixture[];
+
+/** The project's language (UI-locale): English in the `en` project, else the shell's Chinese. */
+const locale = () => test.info().project.metadata.locale as string | undefined;
+
+/** The app's text in the project's language, for the cases that run in both. */
+export const text = () => createI18n(locale()).t;
 
 /** Opens the page with `fixture`; resolves once the host is connected and the fonts are in. */
 export async function open(page: Page, fixture: Partial<PageFixture> = {}): Promise<void> {
@@ -60,7 +67,11 @@ export async function open(page: Page, fixture: Partial<PageFixture> = {}): Prom
       methods: METHODS,
       streams: {},
       ...fixture,
-      info: { reviewDocumentUrl: `${REVIEW}/review.html`, ...fixture.info },
+      info: {
+        reviewDocumentUrl: `${REVIEW}/review.html`,
+        ...(locale() ? { locale: locale() } : {}),
+        ...fixture.info,
+      },
     },
   );
   await page.goto(`${ORIGIN}/`);

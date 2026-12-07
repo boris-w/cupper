@@ -48,11 +48,15 @@ const STATES: [string, object[], (page: Page) => Promise<void>][] = [
 
 for (const theme of ["light", "dark"] as const) {
   for (const [state, index, act] of STATES) {
-    test(`UI-new-session ${state} ${theme}`, async ({ page }) => {
-      await open(page, { info: { theme }, streams: { index: index as EventBody[] } });
-      await act(page);
-      await expect(page).toHaveScreenshot(`new-session-${state}-${theme}.png`);
-      expect(await violations(page)).toEqual([]);
-    });
+    test(
+      `UI-new-session ${state} ${theme}`,
+      { tag: state === "projects" ? "@locale" : [] },
+      async ({ page }) => {
+        await open(page, { info: { theme }, streams: { index: index as EventBody[] } });
+        await act(page);
+        await expect(page).toHaveScreenshot(`new-session-${state}-${theme}.png`);
+        expect(await violations(page)).toEqual([]);
+      },
+    );
   }
 }

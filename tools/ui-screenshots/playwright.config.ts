@@ -14,6 +14,17 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"]],
   expect: { toHaveScreenshot: { animations: "disabled", caret: "hide", scale: "device" } },
+  // UI-locale (T154): every test in Chinese, and those tagged @locale again in
+  // English, their shots as `<name>-en.png`.
+  projects: [
+    { name: "zh-CN" },
+    {
+      name: "en",
+      grep: /@locale/,
+      metadata: { locale: "en" },
+      snapshotPathTemplate: "{testDir}/../baselines/{arg}-en{ext}",
+    },
+  ],
   use: {
     browserName: "chromium",
     locale: "zh-CN",

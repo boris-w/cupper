@@ -142,7 +142,7 @@ const open = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
 describe("UI-new-session", () => {
   test("the project's name picks the project; the list ends with adding one", async () => {
     const { ui, controls, user } = await setup(PROJECTS);
-    expect(screen.getByRole("heading").textContent).toBe("你想在cupper中构建什么？");
+    expect(screen.getByRole("heading").textContent).toBe("你想在 cupper 中构建什么？");
     await open(user, "选择项目");
     expect(screen.getByRole("menuitem", { name: "notes未信任" })).toBeTruthy();
     await user.click(screen.getByRole("menuitem", { name: "notes未信任" }));
@@ -232,10 +232,10 @@ describe("UI-new-session", () => {
     expect((await shell.init()).prefs[LAST_PROJECT_PREF]).toBe("p_2");
     cleanup();
     await setup(PROJECTS, { [LAST_PROJECT_PREF]: "p_2" });
-    expect(screen.getByRole("heading").textContent).toBe("你想在notes中构建什么？");
+    expect(screen.getByRole("heading").textContent).toBe("你想在 notes 中构建什么？");
     cleanup();
     await setup(PROJECTS, { [LAST_PROJECT_PREF]: "p_removed" });
-    expect(screen.getByRole("heading").textContent).toBe("你想在cupper中构建什么？");
+    expect(screen.getByRole("heading").textContent).toBe("你想在 cupper 中构建什么？");
   });
 
   test("the cache is read again when the host counts a change of it", async () => {

@@ -11,7 +11,7 @@ import type { GitFileDiffResult, ReviewComment } from "@cupper/protocol";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
-import { useHost, useShell, useT } from "../app/providers";
+import { useHost, useLocale, useShell, useT } from "../app/providers";
 import {
   parse,
   REVIEW_PROTOCOL,
@@ -41,6 +41,7 @@ export const fileDiffKey = (sessionId: string, diffToken: string, path: string) 
 
 export function ReviewFrame({ view }: { view?: ReviewViewProps }) {
   const { api, info } = useShell();
+  const locale = useLocale();
   const { client } = useHost();
   const query = useQueryClient();
   const t = useT();
@@ -149,7 +150,7 @@ export function ReviewFrame({ view }: { view?: ReviewViewProps }) {
     };
     const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
     const strings = Object.fromEntries(STRINGS.map((key) => [key, t(`review:${key}`)]));
-    const init = { type: "init", v: REVIEW_PROTOCOL, theme, locale: info.locale, strings };
+    const init = { type: "init", v: REVIEW_PROTOCOL, theme, locale, strings };
     target.postMessage(init, `${protocol}//${host}`, [port2]);
   };
 
@@ -168,6 +169,8 @@ export function ReviewFrame({ view }: { view?: ReviewViewProps }) {
 
   return (
     <iframe
+      // Loaded again in another language: the document takes its text at the start.
+      key={locale}
       ref={frame}
       title={t("review:doc_title")}
       src={info.reviewDocumentUrl}

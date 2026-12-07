@@ -1,15 +1,23 @@
 import { expect, test } from "@playwright/test";
 
-import { open, violations } from "./serve";
+import { open, text, violations } from "./serve";
 
 const panelOpen = { "layout.sidePanelOpen": true };
 
 for (const theme of ["light", "dark"] as const) {
-  test(`UI-shell ${theme}`, async ({ page }) => {
+  test(`UI-shell ${theme}`, { tag: "@locale" }, async ({ page }) => {
     await open(page, { info: { theme, prefs: panelOpen } });
     await expect(page).toHaveScreenshot(`shell-${theme}.png`);
   });
 }
+
+test("UI-locale: the window in the project's language", { tag: "@locale" }, async ({ page }) => {
+  await open(page);
+  const t = text();
+  await expect(page.getByRole("button", { name: t("sidebar:new_session") })).toBeVisible();
+  const lang = test.info().project.name === "en" ? "en" : "zh-CN";
+  expect(await page.evaluate(() => document.documentElement.lang)).toBe(lang);
+});
 
 test("UI-shell-narrow floats the sidebar below 768, until Esc", async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 820 });

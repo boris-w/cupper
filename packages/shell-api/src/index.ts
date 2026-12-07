@@ -26,11 +26,15 @@ export {
   type IconColour,
 } from "./app-icon";
 export {
+  LANGUAGE_CHOICES,
+  LANGUAGE_PREF,
+  languageChoice,
   THEME_CHOICES,
   THEME_PREF,
   themeChoice,
   TRANSLUCENT_SIDEBAR_PREF,
   translucentSidebar,
+  type LanguageChoice,
   type ThemeChoice,
 } from "./appearance";
 export { commandHandler, type CommandHandlers } from "./commands";

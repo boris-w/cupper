@@ -2,8 +2,10 @@
 // connection, the text and the theme. The state layer (T080) builds on these.
 
 import { connectShell, HostClient, type ClientState } from "@cupper/host-client";
-import { createI18n } from "@cupper/i18n";
+import { createI18n, resolveLocale, type Locale } from "@cupper/i18n";
 import {
+  LANGUAGE_PREF,
+  languageChoice,
   TRANSLUCENT_SIDEBAR_PREF,
   translucentSidebar,
   type Handshake,
@@ -127,6 +129,29 @@ export function I18nProvider({ locale, children }: { locale: string; children: R
 }
 
 export const useT = () => required(use(I18nContext), "I18nProvider");
+
+/** A UI preference from the shell, following later changes. */
+export function usePref(key: string): unknown {
+  const { api, info } = useShell();
+  const [value, setValue] = useState(() => info.prefs[key]);
+  useEffect(
+    () => api.prefs.onChange((changed, next) => changed === key && setValue(next)),
+    [api, key],
+  );
+  return value;
+}
+
+/** The app's language (design 5.7.7, T154): the settings' choice over the system's. */
+export function useLocale(): Locale {
+  return resolveLocale(languageChoice(usePref(LANGUAGE_PREF)), useShell().info.locale);
+}
+
+/** The text in the app's language, which a change of the setting switches at once. */
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const locale = useLocale();
+  useLayoutEffect(() => void (document.documentElement.lang = locale), [locale]);
+  return <I18nProvider locale={locale}>{children}</I18nProvider>;
+}
 
 /**
  * The theme the shell reports: the system's, unless the settings pin one.

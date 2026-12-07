@@ -53,9 +53,14 @@ export async function setPref(cupper: Cupper, key: string, value: unknown) {
   );
 }
 
-/** The app's text in the app's language, as its dialogs and sidebar show it. */
+/**
+ * The app's text in the app's language, as its dialogs and sidebar show it:
+ * the language the window resolved from the setting and the system's (T154),
+ * which the main process resolves the same way.
+ */
 export async function texts(cupper: Cupper) {
-  const locale = await cupper.app.evaluate(({ app }) => app.getPreferredSystemLanguages()[0]);
+  await expect(cupper.window.locator("html[lang]")).toHaveCount(1);
+  const locale = await cupper.window.evaluate(() => document.documentElement.lang);
   return createI18n(locale).t;
 }
 

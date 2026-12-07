@@ -1,7 +1,7 @@
 import type { EventBody } from "@cupper/protocol";
 import { expect, test, type Page } from "@playwright/test";
 
-import { open } from "./serve";
+import { open, text } from "./serve";
 
 const project = (project_id: string, name: string, position: number, trust_state: string) => ({
   type: "project.upserted",
@@ -55,7 +55,7 @@ const select = (page: Page) =>
   page.evaluate(() => window.cupperShell.navigate({ kind: "session", session_id: "s_2" }));
 
 for (const theme of ["light", "dark"] as const) {
-  test(`UI-sidebar ${theme}`, async ({ page }) => {
+  test(`UI-sidebar ${theme}`, { tag: "@locale" }, async ({ page }) => {
     await open(page, { info: { theme }, streams: { index: INDEX } });
     await select(page);
     await expect(page.getByRole("button", { name: /补上单元测试/ })).toHaveAttribute(
@@ -110,11 +110,12 @@ const CONFIGURED = {
 } as EventBody;
 
 for (const theme of ["light", "dark"] as const) {
-  test(`UI-session-banners ${theme}`, async ({ page }) => {
+  test(`UI-session-banners ${theme}`, { tag: "@locale" }, async ({ page }) => {
     await open(page, { info: { theme }, streams: { index: INDEX, "session/s_7": [CONFIGURED] } });
     await page.evaluate(() => window.cupperShell.navigate({ kind: "session", session_id: "s_7" }));
-    await expect(page.getByRole("button", { name: "信任此项目" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "确认" })).toBeVisible();
+    const t = text();
+    await expect(page.getByRole("button", { name: t("stream:trust") })).toBeVisible();
+    await expect(page.getByRole("button", { name: t("stream:confirm") })).toBeVisible();
     await page.mouse.move(650, 780);
     await expect(page).toHaveScreenshot(`session-banners-${theme}.png`);
   });
@@ -141,15 +142,19 @@ const visit = (page: Page, session_id: string) =>
   );
 
 for (const theme of ["light", "dark"] as const) {
-  test(`UI-composer ${theme}: a paused queue above a draft ready to send`, async ({ page }) => {
-    await open(page, { info: { theme }, streams: { index: INDEX, "session/s_6": [QUEUE] } });
-    await visit(page, "s_6");
-    await page.getByRole("textbox").fill("这一步先跳过");
-    await expect(page.locator("[data-send-state=send]")).toBeVisible();
-    await expect(page.locator("[data-queue-paused]")).toBeVisible();
-    await page.mouse.move(650, 780);
-    await expect(page).toHaveScreenshot(`composer-${theme}.png`);
-  });
+  test(
+    `UI-composer ${theme}: a paused queue above a draft ready to send`,
+    { tag: "@locale" },
+    async ({ page }) => {
+      await open(page, { info: { theme }, streams: { index: INDEX, "session/s_6": [QUEUE] } });
+      await visit(page, "s_6");
+      await page.getByRole("textbox").fill("这一步先跳过");
+      await expect(page.locator("[data-send-state=send]")).toBeVisible();
+      await expect(page.locator("[data-queue-paused]")).toBeVisible();
+      await page.mouse.move(650, 780);
+      await expect(page).toHaveScreenshot(`composer-${theme}.png`);
+    },
+  );
 }
 
 test("UI-composer stop: an empty composer on a running turn stops it", async ({ page }) => {

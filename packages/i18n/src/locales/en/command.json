@@ -1,0 +1,19 @@
+{
+  "new_session": "New Session",
+  "settings": "Settings…",
+  "toggle_sidebar": "Show/Hide Sidebar",
+  "toggle_side_panel": "Show/Hide Side Panel",
+  "open_review_tab": "Open Changes Tab",
+  "toggle_file_tree": "Show/Hide File Tree",
+  "interrupt": "Interrupt Turn",
+  "next_needs_action": "Next Session That Needs Action",
+  "prev_sidebar_item": "Previous Sidebar Item",
+  "next_sidebar_item": "Next Sidebar Item",
+  "prev_recent": "Previous Recent Session",
+  "next_recent": "Next Recent Session",
+  "session_n": "Go to Session {{n}}",
+  "archive": "Archive Session",
+  "rename": "Rename Session",
+  "model_picker": "Model and Reasoning Effort",
+  "open_in_terminal": "Open Workspace in Terminal"
+}

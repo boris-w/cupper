@@ -13,7 +13,7 @@ import type {
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { useStore } from "zustand";
 
-import { useHost, useShell, useT, type Translate } from "../app/providers";
+import { useHost, useLocale, useT, type Translate } from "../app/providers";
 import { useRouter } from "../app/router";
 import {
   ComposeIcon,
@@ -223,7 +223,7 @@ function Status({ session }: { session: SessionSummary }) {
 function SessionCard(props: { session: SessionSummary; project: string; tag?: string }) {
   const { session, tag } = props;
   const t = useT();
-  const { info } = useShell();
+  const locale = useLocale();
   const failed = session.status === "error";
   return (
     <>
@@ -232,7 +232,7 @@ function SessionCard(props: { session: SessionSummary; project: string; tag?: st
           {escapeInvisible(session.title)}
         </span>
         <span className="flex shrink-0 items-center gap-1 text-xs text-fg-tertiary">
-          {formatRelative(session.last_activity_at, Date.now(), info.locale)}
+          {formatRelative(session.last_activity_at, Date.now(), locale)}
           {session.unread && <span className="size-1.5 rounded-full bg-accent" />}
         </span>
       </div>

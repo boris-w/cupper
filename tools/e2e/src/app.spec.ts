@@ -5,10 +5,8 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { createI18n } from "@cupper/i18n";
-
 import { expect, test, type Cupper } from "./fixture";
-import { audit } from "./helpers";
+import { audit, texts } from "./helpers";
 import { BUILT } from "./paths";
 import { alive, processes, tree } from "./procs";
 
@@ -59,8 +57,7 @@ test("E2E-quit-confirm: with a running turn, quitting asks; no keeps it, yes end
   await cupper.launch();
   const host = tree((await cupper.connected()).pid as number);
   await runningTurn(cupper);
-  const locale = await cupper.app.evaluate(({ app }) => app.getPreferredSystemLanguages()[0]);
-  const { t } = createI18n(locale);
+  const t = await texts(cupper);
 
   await quit(cupper);
   const asked = await cupper.dialogs.next(0);
