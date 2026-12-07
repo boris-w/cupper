@@ -223,14 +223,14 @@ export function NewSessionPage() {
   };
   return (
     <div className="mx-auto w-full max-w-(--layout-thread-max-w) px-(--layout-thread-gutter) pt-[calc(var(--layout-home-composer-anchor)-var(--layout-titlebar-h)-6rem)]">
-      {/* Inline, so the text's own spaces, or none before punctuation, set the picker apart. */}
-      <h1 className="mb-8 h-16 text-center text-heading-app leading-16 font-medium whitespace-nowrap">
+      <h1 className="mb-8 flex h-16 items-center justify-center text-heading-app font-medium">
         {project ? (
-          <>
+          // Inline, so the text's own spaces, or none before punctuation, set the picker apart.
+          <span className="whitespace-nowrap">
             {t("composer:heading_before")}
             <ProjectPicker project={project} projects={sorted} />
             {t("composer:heading_after")}
-          </>
+          </span>
         ) : (
           t("composer:heading_none")
         )}
